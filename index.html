@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf3e6">
+<title>球场人格 · 8 题测出你的足球明星人格</title>
+<meta name="description" content="8 道球场瞬间题，测出你的足球明星人格：球星名 + 相似度、球场位置、人设标签、性格雷达，还有最佳搭档、最不对付，以及和好友的同队指数。">
+
+<!-- 社交分享卡片（小红书/微信/微博抓取用） -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="你的性格，放在球场上像谁？">
+<meta property="og:description" content="8 题测出你的足球明星人格｜相似度 + 球场位置 + 性格雷达 + 最佳搭档 + 和好友的同队指数">
+<meta property="og:image" content="assets/cover-1.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="assets/cover-1.png">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23fbf3e6'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%231f4d3a' stroke-width='3'/%3E%3Cpath d='M32 16l14 10-5 16H23l-5-16z' fill='%23ff6b8a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="paper-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<div class="app" id="app">
+  <header class="topbar">
+    <a class="brand" href="?p=home" id="brandHome">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">球场人格<em>PITCH PERSONA</em></span>
+    </a>
+    <a class="topbar-link hidden" id="myCardLink" href="?p=result">我的球星卡</a>
+  </header>
+
+  <main id="view"></main>
+
+  <footer class="footer">
+    <p class="footer-note">趣味性格测试 · 球星仅为文字人设化描述 · 与真实人物无关联</p>
+    <p class="footer-sub">球场人格 <b>·</b> 8 题 <b>·</b> 约 90 秒 <span id="footHint"></span></p>
+  </footer>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-mask" data-close="1"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-x" data-close="1" aria-label="关闭">×</button>
+    <h3 id="modalTitle">分享</h3>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="config.js"></script>
+<script src="match.js"></script>
+<script src="qrcode.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
