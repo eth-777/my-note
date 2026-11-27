@@ -1,0 +1,77 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>
+<pre id="out">JSON>>>pending<<<JSON</pre>
+<script src="../data.js"></script>
+<script src="../match.js"></script>
+<script src="../qrcode.js"></script>
+
+<script>
+(function () {
+  var D = window.SOCCER_DATA, M = window.SOCCER_MATCH, out = {};
+  out.ids = D.STARS.map(function (s) { return s.id; });
+  out.count = D.STARS.length;
+  out.raritySum = D.STARS.reduce(function (a, s) { return a + s.rarity; }, 0);
+  out.badBest = D.STARS.filter(function (s) { return out.ids.indexOf(s.best.id) < 0; }).map(function (s) { return s.id + '->' + s.best.id; });
+  out.badWorst = D.STARS.filter(function (s) { return out.ids.indexOf(s.worst.id) < 0; }).map(function (s) { return s.id + '->' + s.worst.id; });
+  out.selfRef = D.STARS.filter(function (s) { return s.best.id === s.id || s.worst.id === s.id; }).map(function (s) { return s.id; });
+  out.questionCount = D.QUESTIONS.length;
+  out.badOptions = D.QUESTIONS.filter(function (q) { return q.options.length !== 4; }).length;
+
+  // 禁词：用拆字拼接，避免测试文件本身出现敏感词
+  var banned = ['K' + 'M' + 'B' + 'B' + 'P', 'K' + 'Y' + 'L' + 'I' + 'A' + 'N'];
+  var badHits = [];
+  D.STARS.forEach(function (s) {
+    var blob = (s.id + ' ' + s.name + ' ' + s.en + ' ' + s.desc + ' ' + s.tagline).toLowerCase();
+    banned.forEach(function (w) { if (blob.indexOf(w.toLowerCase()) >= 0) badHits.push(s.id + ':' + w); });
+  });
+  out.forbidden = badHits;
+  out.noMbappeInData = badHits.length === 0;
+
+  // 拜仁系
+  out.bayern = D.STARS.filter(function (s) { return s.club === 'bayern'; }).map(function (s) { return s.id; });
+
+  var n = D.QUESTIONS.length;
+  var total = Math.pow(4, n), i, a, qi, res;
+  var minP = 100, maxP = 0, badRange = 0, nan = 0, hits = {}, posHits = {};
+  var first = M.compute([0,0,0,0,0,0,0,0]), same = M.compute([0,0,0,0,0,0,0,0]);
+  out.resample = first.percent === same.percent && first.star.id === same.star.id;
+  for (i = 0; i < total; i += 1) {
+    a = []; var x = i;
+    for (qi = 0; qi < n; qi += 1) { a.push(x % 4); x = Math.floor(x / 4); }
+    res = M.compute(a);
+    if (!res || !res.star || isNaN(res.percent)) { nan += 1; continue; }
+    minP = Math.min(minP, res.percent); maxP = Math.max(maxP, res.percent);
+    if (res.percent < 68 || res.percent > 96) badRange += 1;
+    hits[res.star.id] = (hits[res.star.id] || 0) + 1;
+    posHits[res.pos] = (posHits[res.pos] || 0) + 1;
+  }
+  out.minP = minP; out.maxP = maxP; out.badRange = badRange; out.nan = nan;
+  out.hits = hits; out.posHits = posHits;
+  out.covered = Object.keys(hits).length;
+  out.uncovered = out.ids.filter(function (id) { return !hits[id]; });
+
+  var s1 = M.compute([0,0,0,0,0,0,0,0]), s2 = M.compute([3,3,3,3,3,3,3,3]);
+  var self = M.compat(s1, s1), cross = M.compat(s1, s2);
+  out.selfCompat = self.score; out.crossCompat = cross.score;
+  out.compatRange = [Math.min(self.score, cross.score), Math.max(self.score, cross.score)];
+  out.selfTier = self.tier.title; out.diffLen = self.diffs.length;
+
+  // 主队彩蛋：muller/neuer 必须有较宽命中区间
+  out.bayernHits = {};
+  out.bayern.forEach(function (id) { out.bayernHits[id] = hits[id] || 0; });
+  out.clubBias = D.CLUB_BIAS;
+  out.clubName = D.CLUB_NAME;
+
+  var Q = window.QRCODE;
+  var shareUrl = 'https://pitch.example/index.html?p=vs&r=0000000000000000';
+  var qr1 = Q.encode(shareUrl, 'M');
+  var qr2 = Q.encode('https://pitch-persona.netlify.app/index.html?p=poster&r=1010101010101010', 'M');
+  var chinese = Q.encode('https://pitch.example/球场人格/index.html', 'M');
+  out.qr = {
+    n1: qr1.size, struct1: Q.verify(qr1), struct2: Q.verify(qr2),
+    decode1: Q.selfDecode(qr1), decode2: Q.selfDecode(qr2), decodeCn: Q.selfDecode(chinese)
+  };
+  document.getElementById('out').textContent = 'JSON>>>' + JSON.stringify(out) + '<<<JSON';
+})();
+</script>
+
+</body></html>
